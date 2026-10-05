@@ -48,9 +48,8 @@ buttons.forEach(function (button) {
         return;
       }
 
-      // 5 + 3 - er condition & calculation
-      if (
-        firstNumber !== "" && operator !== "" && secondNumber !== "") {
+      // '5 + 3 -' er condition & calculation
+      if (firstNumber !== "" && operator !== "" && secondNumber !== "") {
 
         let result = calculate();
 
@@ -68,8 +67,7 @@ buttons.forEach(function (button) {
       }
 
       // operator replace er condition
-      if (
-        firstNumber !== "" && operator !== "" && secondNumber === "") {
+      if (firstNumber !== "" && operator !== "" && secondNumber === "") {
 
         operator = value;
 
@@ -83,8 +81,7 @@ buttons.forEach(function (button) {
       }
 
       // first input k string > number a convert
-      if (
-        firstNumber !== "" && operator === "" && lastInput === "number") {
+      if (firstNumber !== "" && operator === "" && lastInput === "number") {
 
         firstNumber = Number(display.value);
         operator = value;
@@ -114,6 +111,7 @@ buttons.forEach(function (button) {
       }
     }
 
+    // decimal er condition
     else if (value === ".") {
 
       calculateDecimal();
@@ -123,6 +121,7 @@ buttons.forEach(function (button) {
       return;
     }
 
+    // equal er conditions
     else if (value === "=") {
 
       if (
@@ -197,7 +196,6 @@ buttons.forEach(function (button) {
       }
 
       else {
-
         display.value = display.value + value;
         secondNumber = Number(display.value);
       }
