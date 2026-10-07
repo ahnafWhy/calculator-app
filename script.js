@@ -18,26 +18,47 @@ buttons.forEach(function (button) {
     let value = "";
     value = button.textContent;
 
+    if (display.value === "Error") {
+      firstNumber = "";
+      secondNumber = "";
+      operator = "";
+      lastInput = "";
+      hasDecimal = false;
+      completeCalc = false;
+      display.value = 0;
+    }
+
     if (value === "AC") {
       clearButton();
     }
 
-    else if (value === "C") {
-      clearButton();
-    }
+    else if (value === "CE") {
 
-    else if (value === "( )") {
-      return;
-    }
+      if (operator !== "") {
+        secondNumber = "";
+        display.value = 0;
+      }
 
-    else if (value === "%") {
-      return;
+      else {
+        firstNumber = "";
+        display.value = 0;
+      }
+
+      lastInput = "";
+      hasDecimal = false;
+      completeCalc = false;
     }
 
     else if (value === "+" || value === "-" || value === "×" || value === "÷") {
 
+      // . er por operator dile full calculator reset
+      if (display.value === "0." && operator === "" && lastInput === "number") {
+        clearButton();
+        return;
+      }
+
       // 0 (+-*/) Number er condition
-      if (firstNumber === "" && (value === "+" || value === "-" || value === "×" || value === "÷")) {
+      if (firstNumber === "") {
 
         firstNumber = 0;
         operator = value;
@@ -84,6 +105,7 @@ buttons.forEach(function (button) {
       if (firstNumber !== "" && operator === "" && lastInput === "number") {
 
         firstNumber = Number(display.value);
+        secondNumber = "";
         operator = value;
 
         display.value = firstNumber;
@@ -91,6 +113,7 @@ buttons.forEach(function (button) {
         lastInput = "operator";
         hasDecimal = false;
         completeCalc = false;
+
         return;
       }
 
@@ -113,6 +136,17 @@ buttons.forEach(function (button) {
 
     // decimal er condition
     else if (value === ".") {
+
+      if (completeCalc === true) {
+        display.value = display.value + ".";
+        firstNumber = Number(display.value);
+
+        hasDecimal = true;
+        lastInput = "number";
+        completeCalc = false;
+
+        return;
+      }
 
       calculateDecimal();
 
@@ -153,6 +187,21 @@ buttons.forEach(function (button) {
 
     else {
 
+      if (display.value === "0") {
+        display.value = value;
+
+        if (operator === "") {
+          firstNumber = Number(display.value);
+        }
+
+        else {
+          secondNumber = Number(display.value);
+        }
+
+        lastInput = "number";
+        return;
+      }
+
       if (lastInput === "operator") {
 
         display.value = value;
@@ -189,6 +238,11 @@ buttons.forEach(function (button) {
         }
 
         else {
+
+          if (display.value.replace(".", "").length >= 12) {
+            return;
+          }
+
           display.value = display.value + value;
         }
 
@@ -196,6 +250,11 @@ buttons.forEach(function (button) {
       }
 
       else {
+
+        if (display.value.replace(".", "").length >= 12) {
+          return;
+        }
+
         display.value = display.value + value;
         secondNumber = Number(display.value);
       }
@@ -209,22 +268,22 @@ buttons.forEach(function (button) {
 
 function calculate() {
   if (operator === "+") {
-    return firstNumber + secondNumber;
+    return Number((firstNumber + secondNumber).toFixed(12));
   }
 
   if (operator === "-") {
-    return firstNumber - secondNumber;
+    return Number((firstNumber - secondNumber).toFixed(12));
   }
 
   if (operator === "×") {
-    return firstNumber * secondNumber;
+    return Number((firstNumber * secondNumber).toFixed(12));
   }
 
   if (operator === "÷") {
     if (secondNumber === 0) {
       return "Error";
     }
-    return firstNumber / secondNumber;
+    return Number((firstNumber / secondNumber).toFixed(12));
   }
 }
 
@@ -241,10 +300,6 @@ function calculateDecimal() {
 
   else if (display.value === "0") {
     display.value = "0.";
-  }
-
-  else if (display.value === "-") {
-    display.value = "-0.";
   }
 
   else {
