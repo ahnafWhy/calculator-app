@@ -8,6 +8,7 @@ display.value = 0;
 let firstNumber = "";
 let secondNumber = "";
 let operator = "";
+let result = "";
 let lastInput = "";
 let hasDecimal = false;
 let completeCalc = false;
@@ -19,16 +20,11 @@ buttons.forEach(function (button) {
     value = button.textContent;
 
     if (display.value === "Error") {
-      firstNumber = "";
-      secondNumber = "";
-      operator = "";
-      lastInput = "";
-      hasDecimal = false;
-      completeCalc = false;
-      display.value = 0;
+      clearButton();
+      // return;
     }
 
-    if (value === "AC") {
+    else if (value === "AC") {
       clearButton();
     }
 
@@ -51,105 +47,76 @@ buttons.forEach(function (button) {
 
     else if (value === "+" || value === "-" || value === "×" || value === "÷") {
 
-      // . er por operator dile full calculator reset
+      // 0. er por operator dile 0 hishebe first number set hobe
       if (display.value === "0." && operator === "" && lastInput === "number") {
-        clearButton();
+
+        firstNumber = 0;
+        operator = value;
+        display.value = firstNumber;
+
+        operatorState();
         return;
       }
 
       // 0 (+-*/) Number er condition
-      if (firstNumber === "") {
+      else if (firstNumber === "") {
 
         firstNumber = 0;
         operator = value;
-        lastInput = "operator";
-        hasDecimal = false;
-        completeCalc = false;
-
+        operatorState();
         return;
       }
 
       // '5 + 3 -' er condition & calculation
-      if (firstNumber !== "" && operator !== "" && secondNumber !== "") {
+      else if (firstNumber !== "" && operator !== "" && secondNumber !== "") {
 
-        let result = calculate();
-
+        result = calculate();
         firstNumber = result;
         secondNumber = "";
         operator = value;
-
-        display.value = firstNumber;
-
-        lastInput = "operator";
-        hasDecimal = false;
-        completeCalc = false;
-
+        displayResult(result);
+        operatorState();
         return;
       }
 
       // operator replace er condition
-      if (firstNumber !== "" && operator !== "" && secondNumber === "") {
+      else if (firstNumber !== "" && operator !== "" && secondNumber === "") {
 
         operator = value;
-
-        display.value = firstNumber;
-
-        lastInput = "operator";
-        hasDecimal = false;
-        completeCalc = false;
-
+        displayResult(firstNumber);
+        operatorState();
         return;
       }
 
-      // first input k string > number a convert
-      if (firstNumber !== "" && operator === "" && lastInput === "number") {
+      // first number er  por operator(+-*/)
 
-        firstNumber = Number(display.value);
+      else if (firstNumber !== "" && operator === "" && lastInput === "number") {
+
         secondNumber = "";
         operator = value;
-
-        display.value = firstNumber;
-
-        lastInput = "operator";
-        hasDecimal = false;
-        completeCalc = false;
-
-        return;
-      }
-
-      // 5 + 5 = kore 10 paisi and erpor arekta operator click korle
-      if (completeCalc === true) {
-
-        firstNumber = Number(display.value);
-        secondNumber = "";
-        operator = value;
-
-        display.value = firstNumber;
-
-        lastInput = "operator";
-        hasDecimal = false;
-        completeCalc = false;
-
+        displayResult(firstNumber);
+        operatorState();
         return;
       }
     }
 
     // decimal er condition
+    
     else if (value === ".") {
 
       if (completeCalc === true) {
-        display.value = display.value + ".";
-        firstNumber = Number(display.value);
-
+        clearButton();
+        display.value = "0.";
         hasDecimal = true;
         lastInput = "number";
-        completeCalc = false;
-
         return;
       }
 
-      calculateDecimal();
-
+      calculateDecimal(); 
+      // 5 (+-*/) 0. = er jonno, operator er por . dile second number 0 dhorbo
+      // if (operator !== "" && secondNumber === "") {
+      //   secondNumber = 0;
+      // }
       hasDecimal = true;
       lastInput = "number";
       return;
@@ -163,7 +130,7 @@ buttons.forEach(function (button) {
 
         if (
           firstNumber !== "" && operator !== "" && secondNumber === "") {
-          display.value = firstNumber;
+          displayResult(firstNumber);
           completeCalc = true;
         }
 
@@ -172,7 +139,13 @@ buttons.forEach(function (button) {
 
       let result = calculate();
 
-      display.value = result;
+      if (result === "Error") {
+        clearButton();
+        display.value = "Error";
+        return;
+      }
+
+      displayResult(result);
 
       firstNumber = result;
       secondNumber = "";
@@ -186,6 +159,23 @@ buttons.forEach(function (button) {
     }
 
     else {
+
+      if (completeCalc === true) {
+
+        firstNumber = "";
+        secondNumber = "";
+        operator = "";
+
+        display.value = value;
+
+        firstNumber = Number(display.value);
+
+        lastInput = "number";
+        hasDecimal = false;
+        completeCalc = false;
+
+        return;
+      }
 
       if (display.value === "0") {
         display.value = value;
@@ -205,24 +195,7 @@ buttons.forEach(function (button) {
       if (lastInput === "operator") {
 
         display.value = value;
-        secondNumber = Number(value);
-
-        lastInput = "number";
-        hasDecimal = false;
-        completeCalc = false;
-
-        return;
-      }
-
-      if (completeCalc === true) {
-
-        firstNumber = "";
-        secondNumber = "";
-        operator = "";
-
-        display.value = value;
-
-        firstNumber = Number(value);
+        secondNumber = Number(display.value);
 
         lastInput = "number";
         hasDecimal = false;
@@ -233,18 +206,11 @@ buttons.forEach(function (button) {
 
       if (operator === "") {
 
-        if (display.value === "0") {
-          display.value = value;
+        if (display.value.replace(".", "").length >= 12) {
+          return;
         }
 
-        else {
-
-          if (display.value.replace(".", "").length >= 12) {
-            return;
-          }
-
-          display.value = display.value + value;
-        }
+        display.value = display.value + value;
 
         firstNumber = Number(display.value);
       }
@@ -268,22 +234,22 @@ buttons.forEach(function (button) {
 
 function calculate() {
   if (operator === "+") {
-    return Number((firstNumber + secondNumber).toFixed(12));
+    return Number((firstNumber + secondNumber).toPrecision(15));
   }
 
   if (operator === "-") {
-    return Number((firstNumber - secondNumber).toFixed(12));
+    return Number((firstNumber - secondNumber).toPrecision(15));
   }
 
   if (operator === "×") {
-    return Number((firstNumber * secondNumber).toFixed(12));
+    return Number((firstNumber * secondNumber).toPrecision(15));
   }
 
   if (operator === "÷") {
     if (secondNumber === 0) {
       return "Error";
     }
-    return Number((firstNumber / secondNumber).toFixed(12));
+    return Number((firstNumber / secondNumber).toPrecision(15));
   }
 }
 
@@ -307,7 +273,18 @@ function calculateDecimal() {
   }
 }
 
-// function for C and AC
+// function for decimal precision toPrecision use kore
+
+function displayResult(result) {
+  if (result === "Error") {
+    display.value = "Error";
+    return;
+  }
+
+  display.value = Number(result.toPrecision(12));
+}
+
+// function for AC
 
 function clearButton() {
   display.value = 0;
@@ -315,6 +292,14 @@ function clearButton() {
   secondNumber = "";
   operator = "";
   lastInput = "";
+  hasDecimal = false;
+  completeCalc = false;
+}
+
+// operator dewar por flag gulo set kora
+
+function operatorState() {
+  lastInput = "operator";
   hasDecimal = false;
   completeCalc = false;
 }
